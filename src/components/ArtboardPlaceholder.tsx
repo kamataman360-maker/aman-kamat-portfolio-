@@ -21,11 +21,20 @@ export function ArtboardPlaceholder({
 }: ArtboardPlaceholderProps) {
   const [imgError, setImgError] = useState(false);
 
-  if (imageUrl && !imgError) {
+  const baseUrl = import.meta.env.BASE_URL;
+  const resolvedImageUrl =
+    imageUrl &&
+    imageUrl.startsWith('/') &&
+    !imageUrl.startsWith('//') &&
+    !imageUrl.startsWith(baseUrl)
+      ? `${baseUrl}${imageUrl.slice(1)}`
+      : imageUrl;
+
+  if (resolvedImageUrl && !imgError) {
     return (
       <div className={`relative w-full h-full overflow-hidden bg-[#EDEAE2] ${className}`}>
         <img
-          src={imageUrl}
+          src={resolvedImageUrl}
           alt={alt}
           referrerPolicy="no-referrer"
           loading="lazy"
