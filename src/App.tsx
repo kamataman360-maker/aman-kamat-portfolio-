@@ -3,10 +3,10 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import {
-  PORTFOLIO_PROJECTS,
+  SELECTED_WORKS,
   type PortfolioProject,
   type ProjectCategory,
 } from './data/portfolioData';
@@ -15,9 +15,11 @@ import { HeroSection } from './components/HeroSection';
 import { WorkSection } from './components/WorkSection';
 import { AboutSection } from './components/AboutSection';
 import { ServicesSection } from './components/ServicesSection';
+import { ToolkitSection } from './components/ToolkitSection';
+import { TestimonialsSection } from './components/TestimonialsSection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
-import { ProjectModal } from './components/ProjectModal';
+import { ProjectDetailPage } from './components/ProjectDetailPage';
 
 export default function App() {
   const [activeCategory, setActiveCategory] = useState<'All' | ProjectCategory>('All');
@@ -25,41 +27,74 @@ export default function App() {
 
   const filteredProjects = useMemo(() => {
     if (activeCategory === 'All') {
-      return PORTFOLIO_PROJECTS;
+      return SELECTED_WORKS;
     }
-    return PORTFOLIO_PROJECTS.filter((project) => project.category === activeCategory);
+    return SELECTED_WORKS.filter((project) => project.category === activeCategory);
   }, [activeCategory]);
+
+  const handleNavigateSection = useCallback(
+    (href: string) => {
+      const scrollToTarget = () => {
+        if (href === '#top') {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        const targetId = href.startsWith('#') ? href.slice(1) : href;
+        const el = document.getElementById(targetId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      };
+
+      if (selectedProject) {
+        setSelectedProject(null);
+        window.setTimeout(scrollToTarget, 60);
+      } else {
+        scrollToTarget();
+      }
+    },
+    [selectedProject]
+  );
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen flex flex-col bg-[#F6F4EF] text-[#111111]">
-        <Navbar />
+      <div className="min-h-screen flex flex-col bg-[#111111] text-[#F5F4EF]">
+        <Navbar onNavigateSection={handleNavigateSection} />
 
         <main className="flex-1">
-          <HeroSection />
+          {selectedProject ? (
+            <ProjectDetailPage
+              project={selectedProject}
+              projects={filteredProjects}
+              onBack={() => setSelectedProject(null)}
+              onSelectProject={setSelectedProject}
+            />
+          ) : (
+            <>
+              <HeroSection />
 
-          <WorkSection
-            projects={filteredProjects}
-            activeCategory={activeCategory}
-            onCategoryChange={setActiveCategory}
-            onSelectProject={setSelectedProject}
-          />
+              <WorkSection
+                projects={filteredProjects}
+                totalCount={SELECTED_WORKS.length}
+                activeCategory={activeCategory}
+                onCategoryChange={setActiveCategory}
+                onOpenProject={setSelectedProject}
+              />
 
-          <AboutSection />
+              <AboutSection />
 
-          <ServicesSection />
+              <ServicesSection />
 
-          <ContactSection />
+              <ToolkitSection />
+
+              <TestimonialsSection />
+
+              <ContactSection />
+            </>
+          )}
         </main>
 
-        <Footer />
-
-        <ProjectModal
-          project={selectedProject}
-          projects={filteredProjects}
-          onClose={() => setSelectedProject(null)}
-          onSelectProject={setSelectedProject}
-        />
+        <Footer onNavigateSection={handleNavigateSection} />
       </div>
     </MotionConfig>
   );
