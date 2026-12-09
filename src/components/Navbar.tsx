@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
-import { SITE_PROFILE } from '../data/portfolioData';
+import { BRAND_PROFILE } from '../data/portfolioData';
 
 const NAV_LINKS = [
   { label: 'Work', href: '#work' },
@@ -9,14 +9,16 @@ const NAV_LINKS = [
   { label: 'Contact', href: '#contact' },
 ];
 
-export function Navbar() {
+interface NavbarProps {
+  onNavigateSection: (href: string) => void;
+}
+
+export function Navbar({ onNavigateSection }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 18);
-    };
+    const onScroll = () => setScrolled(window.scrollY > 18);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
@@ -29,48 +31,66 @@ export function Navbar() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const handleLinkClick = () => {
+  const handleNavClick = (href: string) => {
     setMobileOpen(false);
+    onNavigateSection(href);
   };
 
   return (
     <header
       className={`sticky top-0 z-40 w-full transition-colors duration-200 ${
         scrolled
-          ? 'bg-[#F6F4EF]/92 backdrop-blur-md border-b border-[#DFDBD2]'
-          : 'bg-[#F6F4EF]/80 backdrop-blur-sm border-b border-transparent'
+          ? 'bg-[#111111]/92 backdrop-blur-md border-b border-[#F5F4EF]/12'
+          : 'bg-[#111111]/82 backdrop-blur-sm border-b border-transparent'
       }`}
     >
-      <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 h-16 md:h-[72px] flex items-center justify-between gap-8">
-        {/* Zone 1: Single-line Brand Wordmark */}
+      <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 h-16 md:h-[74px] flex items-center justify-between gap-8">
+        {/* Zone 1: Brand Wordmark & AK Monogram */}
         <a
           href="#top"
-          className="font-display text-base sm:text-lg font-semibold tracking-tight text-[#111111] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111111]"
+          onClick={(e) => {
+            e.preventDefault();
+            handleNavClick('#top');
+          }}
+          className="inline-flex items-center gap-2.5 text-[#F5F4EF] whitespace-nowrap shrink-0 group focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F5F4EF]"
         >
-          {SITE_PROFILE.name}
+          <span className="inline-flex items-center justify-center w-7 h-7 rounded border border-[#F5F4EF]/25 bg-[#1B1B19] font-display text-xs font-semibold tracking-tight text-[#F5F4EF] group-hover:border-[#C7BFA8] transition-colors">
+            {BRAND_PROFILE.monogram}
+          </span>
+          <span className="font-display text-sm sm:text-base font-semibold tracking-[0.06em] uppercase">
+            {BRAND_PROFILE.name}
+          </span>
         </a>
 
         {/* Zone 2: Clean Single-Line Navigation Links */}
         <nav
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-8 text-sm font-medium text-[#5C5952]"
+          className="hidden md:flex items-center gap-8 text-sm font-medium text-[#A3A098]"
         >
           {NAV_LINKS.map((item) => (
             <a
               key={item.href}
               href={item.href}
-              className="relative py-1 hover:text-[#111111] transition-colors duration-150 whitespace-nowrap shrink-0 after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-full after:h-px after:bg-[#111111] after:scale-x-0 hover:after:scale-x-100 after:origin-left after:transition-transform after:duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111111]"
+              onClick={(e) => {
+                e.preventDefault();
+                handleNavClick(item.href);
+              }}
+              className="relative py-1 hover:text-[#F5F4EF] transition-colors duration-150 whitespace-nowrap shrink-0 after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-full after:h-px after:bg-[#C7BFA8] after:scale-x-0 hover:after:scale-x-100 after:origin-left after:transition-transform after:duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F5F4EF]"
             >
               {item.label}
             </a>
           ))}
         </nav>
 
-        {/* Zone 3: Single Primary Action + Mobile Trigger */}
+        {/* Zone 3: Prominent Primary Action + Mobile Menu Trigger */}
         <div className="flex items-center gap-3 shrink-0">
           <a
             href="#contact"
-            className="hidden sm:inline-flex items-center justify-center px-4 py-2 text-xs font-medium tracking-wide bg-[#111111] text-[#F6F4EF] rounded-md hover:bg-[#2A2926] transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
+            onClick={(e) => {
+              e.preventDefault();
+              handleNavClick('#contact');
+            }}
+            className="hidden sm:inline-flex items-center justify-center px-5 py-2.5 text-xs font-semibold tracking-wide bg-[#F5F4EF] text-[#111111] rounded-md hover:bg-[#C7BFA8] transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5F4EF]"
           >
             Let&apos;s Connect
           </a>
@@ -80,7 +100,7 @@ export function Navbar() {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-md border border-[#DFDBD2] text-[#111111] hover:bg-[#EDEAE2] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111111]"
+            className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-md border border-[#F5F4EF]/20 text-[#F5F4EF] hover:bg-[#1E1E1C] transition-colors"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -89,14 +109,20 @@ export function Navbar() {
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="md:hidden bg-[#F6F4EF] border-b border-[#DFDBD2] px-5 pb-6 pt-3">
-          <nav aria-label="Mobile navigation" className="flex flex-col divide-y divide-[#DFDBD2]">
+        <div className="md:hidden bg-[#111111] border-b border-[#F5F4EF]/12 px-5 pb-6 pt-2">
+          <nav
+            aria-label="Mobile navigation"
+            className="flex flex-col divide-y divide-[#F5F4EF]/10"
+          >
             {NAV_LINKS.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
-                onClick={handleLinkClick}
-                className="py-3.5 text-base font-medium text-[#111111] hover:text-[#D94E28] transition-colors"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNavClick(item.href);
+                }}
+                className="py-3.5 text-base font-medium text-[#F5F4EF] hover:text-[#C7BFA8] transition-colors"
               >
                 {item.label}
               </a>
@@ -104,8 +130,11 @@ export function Navbar() {
             <div className="pt-4">
               <a
                 href="#contact"
-                onClick={handleLinkClick}
-                className="inline-flex w-full items-center justify-center px-5 py-3 text-sm font-medium bg-[#111111] text-[#F6F4EF] rounded-md hover:bg-[#2A2926] transition-colors"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNavClick('#contact');
+                }}
+                className="inline-flex w-full items-center justify-center px-5 py-3 text-sm font-semibold bg-[#F5F4EF] text-[#111111] rounded-md hover:bg-[#C7BFA8] transition-colors"
               >
                 Let&apos;s Connect
               </a>

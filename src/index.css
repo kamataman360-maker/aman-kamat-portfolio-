@@ -5,21 +5,22 @@
   --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-canvas: #F6F4EF;
-  --color-surface: #EDEAE2;
-  --color-surface-elevated: #FFFFFF;
-  --color-ink: #111111;
-  --color-ink-muted: #5C5952;
-  --color-ink-subtle: #8A867D;
-  --color-hairline: #DFDBD2;
-  --color-accent: #D94E28;
+  --color-dark-canvas: #111111;
+  --color-dark-surface: #1A1A19;
+  --color-dark-border: rgba(245, 244, 239, 0.12);
+
+  --color-light-canvas: #F5F4EF;
+  --color-light-surface: #ECEAE2;
+  --color-light-border: #DCD9CF;
+
+  --color-neutral-accent: #C7BFA8;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: var(--color-canvas);
-    color: var(--color-ink);
+    background-color: #111111;
+    color: #F5F4EF;
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -32,14 +33,14 @@
   }
 
   body {
-    background-color: var(--color-canvas);
-    color: var(--color-ink);
+    background-color: #111111;
+    color: #F5F4EF;
     overflow-x: hidden;
   }
 
   ::selection {
-    background-color: #111111;
-    color: #F6F4EF;
+    background-color: #C7BFA8;
+    color: #111111;
   }
 }
 
@@ -56,15 +57,34 @@
   text-wrap: balance;
 }
 
-/* Subtle studio artboard dot/line grid background for the hero kinetic canvas */
-.artboard-grid {
+/* Editorial studio canvas grid for dark sections */
+.studio-grid-dark {
   background-image:
-    linear-gradient(to right, rgba(17, 17, 17, 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(17, 17, 17, 0.055) 1px, transparent 1px);
-  background-size: 32px 32px;
+    linear-gradient(to right, rgba(245, 244, 239, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(245, 244, 239, 0.055) 1px, transparent 1px);
+  background-size: 36px 36px;
 }
 
-/* Marquee animation for subtle editorial ribbon */
+/* Editorial studio canvas grid for light sections */
+.studio-grid-light {
+  background-image:
+    linear-gradient(to right, rgba(17, 17, 17, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17, 17, 17, 0.05) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+/* Subtle checkerboard backing for transparent PNG artwork previews */
+.png-transparency-grid {
+  background-color: #181817;
+  background-image:
+    linear-gradient(45deg, rgba(245, 244, 239, 0.03) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(245, 244, 239, 0.03) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(245, 244, 239, 0.03) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(245, 244, 239, 0.03) 75%);
+  background-size: 24px 24px;
+  background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+}
+
 @keyframes marqueeScroll {
   0% {
     transform: translateX(0);
@@ -75,11 +95,20 @@
 }
 
 .animate-marquee {
-  animation: marqueeScroll 34s linear infinite;
+  animation: marqueeScroll 36s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee {
     animation: none;
   }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
